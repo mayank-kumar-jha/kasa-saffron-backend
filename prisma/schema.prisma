@@ -29,6 +29,7 @@ model User {
   otpAttempts             Int        @default(0)
   addresses               Address[]
   cart                    Cart?
+  coinTransactions        CoinTransaction[]
   emailLogs               EmailLog[]
   orders                  Order[]
   reviews                 Review[]
@@ -108,10 +109,27 @@ model Order {
   user              User        @relation(fields: [userId], references: [id])
   orderItems        OrderItem[]
   payment           Payment?
+  coinTransactions  CoinTransaction[]
 
   @@index([userId])
   @@index([shippingAddressId])
   @@index([billingAddressId])
+}
+
+// Croquetta coin history. coins is positive when earned, negative when spent.
+model CoinTransaction {
+  id        String   @id @default(uuid())
+  userId    String
+  orderId   String?
+  type      String // EARN | REDEEM | ADJUST
+  coins     Int
+  note      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, type])
+  @@index([userId])
 }
 
 model OrderItem {

@@ -46,6 +46,7 @@ import orderRouter from './routes/order.routes.js';
 import b2bRouter from './routes/b2b.routes.js';
 import contactRouter from './routes/contact.routes.js';
 import adminRouter from './routes/admin.routes.js';
+import coinsRouter from './routes/coins.routes.js';
 
 import session from 'express-session';
 import passport from './config/passport.js';
@@ -107,6 +108,7 @@ app.use('/api/v1/cart', cartRouter);
 app.use('/api/v1/b2b', b2bRouter);
 app.use('/api/v1/contacts', contactRouter);
 app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/coins', coinsRouter);
 
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'API is running' });

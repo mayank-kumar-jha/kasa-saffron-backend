@@ -45,6 +45,11 @@ import { upload } from '../middlewares/multer.middleware.js';
 import { getUsers, sendBroadcast, getBroadcastHistory } from '../controllers/admin.controller.js';
 
 router.route('/users').get(getUsers);
+
+import { getAdminCoinSettings, updateAdminCoinSettings, getCoinCustomers, adjustCustomerCoins } from '../controllers/coins.controller.js';
+router.route('/coins').get(getAdminCoinSettings).put(updateAdminCoinSettings);
+router.route('/coins/customers').get(getCoinCustomers);
+router.route('/coins/adjust').post(adjustCustomerCoins);
 // router.route('/broadcast').post(upload.array('attachments', 5), sendBroadcast);
 // router.route('/broadcast/history').get(getBroadcastHistory);
 
