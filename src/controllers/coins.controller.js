@@ -10,10 +10,12 @@ import {
   getLiveCoinSettings,
   isCoinStoreReady,
   saveCoinSettings,
+  setUpCoinStore,
   summariseCoins,
 } from '../utils/coins.js';
 
-const SETUP_NEEDED = 'The coin table is not in the database yet. Run prisma/migrations/20261224000000_add_coin_transactions/migration.sql once, then try again.';
+const SETUP_NEEDED = 'Coins are not set up yet. Turn coins on and press Save first.';
+const SETUP_FAILED = 'The coin table could not be created in the database. Run prisma/migrations/20261224000000_add_coin_transactions/migration.sql once, then try again.';
 
 const requireStore = async () => {
   if (!(await isCoinStoreReady())) throw new ApiError(409, SETUP_NEEDED);
@@ -45,7 +47,8 @@ export const updateAdminCoinSettings = asyncHandler(async (req, res) => {
     const issue = parsed.error.issues[0];
     throw new ApiError(400, `${issue.path.join('.')}: ${issue.message}`);
   }
-  if (parsed.data.enabled) await requireStore();
+  // Turning coins on for the first time creates their table
+  if (parsed.data.enabled && !(await setUpCoinStore())) throw new ApiError(500, SETUP_FAILED);
   const settings = await saveCoinSettings(parsed.data);
   return res.status(200).json(new ApiResponse(200, { settings }, 'Coin settings saved'));
 });
